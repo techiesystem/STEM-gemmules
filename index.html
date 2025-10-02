@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemmules: Survival Pods of Freshwater Sponges</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a5276, #1a3a6c);
+            color: #e0f7fa;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(46, 134, 193, 0.5);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #4fc3f7;
+            text-shadow: 0 0 15px rgba(79, 195, 247, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.4rem;
+            color: #81d4fa;
+            max-width: 800px;
+            margin: 0 auto 20px;
+        }
+        
+        .content-wrapper {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .story-column {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .visualization-column {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+        
+        .story-step {
+            background: rgba(26, 82, 118, 0.7);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(46, 134, 193, 0.5);
+            transition: all 0.4s ease;
+        }
+        
+        .story-step.active {
+            background: rgba(33, 97, 140, 0.85);
+            border-color: #4fc3f7;
+            box-shadow: 0 0 20px rgba(79, 195, 247, 0.3);
+        }
+        
+        .step-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .step-header:hover {
+            background: rgba(46, 134, 193, 0.3);
+        }
+        
+        .step-indicator {
+            width: 40px;
+            height: 40px;
+            background: #1a5276;
+            border: 2px solid #4fc3f7;
+            color: #4fc3f7;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .step-title {
+            font-size: 1.4rem;
+            color: #e1f5fe;
+            flex-grow: 1;
+        }
+        
+        .step-icon {
+            font-size: 1.2rem;
+            color: #4fc3f7;
+            transition: transform 0.3s ease;
+        }
+        
+        .story-step.active .step-icon {
+            transform: rotate(180deg);
+        }
+        
+        .step-content {
+            padding: 0 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+        }
+        
+        .story-step.active .step-content {
+            padding: 0 20px 30px;
+            max-height: 500px;
+        }
+        
+        .step-content p {
+            margin-bottom: 15px;
+            line-height: 1.7;
+        }
+        
+        .key-concept {
+            background: rgba(26, 82, 118, 0.9);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 4px solid #4fc3f7;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+        
+        .key-concept h3 {
+            color: #4fc3f7;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Blur effect for locked content */
+        .key-concept.locked {
+            filter: blur(5px);
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        
+        /* Visualization area */
+        .visualization-area {
+            background: linear-gradient(to bottom, #0d3b5b, #0a2845);
+            border-radius: 20px;
+            height: 600px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(46, 134, 193, 0.5);
+        }
+        
+        .season-display {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            backdrop-filter: blur(5px);
+            z-index: 30;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .lake-bottom {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to top, #5d4037, #4e342e);
+            border-top-left-radius: 50% 30px;
+            border-top-right-radius: 50% 30px;
+        }
+        
+        .plant {
+            position: absolute;
+            bottom: 30%;
+            width: 8px;
+            background: linear-gradient(to top, #2e7d32, #1b5e20);
+            z-index: 5;
+        }
+        
+        .plant::before, .plant::after {
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 8px;
+            background: #388e3c;
+            border-radius: 50%;
+            top: -15px;
+        }
+        
+        .plant::after {
+            left: 12px;
+            top: -30px;
+        }
+        
+        /* Sponge visualization */
+        .adult-sponge {
+            position: absolute;
+            width: 130px;
+            height: 190px;
+            background: linear-gradient(to bottom, #ff9800, #f57c00);
+            border-radius: 50% 50% 40% 40%;
+            bottom: 35%;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            transition: all 1.5s ease;
+            z-index: 10;
+        }
+        
+        .ostium {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #29b6f6;
+            border-radius: 50%;
+            border: 2px solid #0288d1;
+        }
+        
+        .osculum {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 35px;
+            height: 18px;
+            background: #e53935;
+            border-radius: 50% 50% 0 0;
+            z-index: 10;
+        }
+        
+        .gemmule {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffb300, #ff8f00);
+            box-shadow: 0 0 20px rgba(255, 179, 0, 0.5);
+            display: none;
+            z-index: 20;
+            transition: all 2s ease;
+        }
+        
+        .amoebocytes {
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            top: 10%;
+            left: 10%;
+            border-radius: 50%;
+            background: radial-gradient(circle, #8e24aa, #6a1b9a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 15px;
+            font-weight: bold;
+        }
+        
+        .spongin {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #00897b;
+            box-sizing: border-box;
+        }
+        
+        .spicules {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .spicule {
+            position: absolute;
+            width: 4px;
+            height: 25px;
+            background: #bdbdbd;
+            transform-origin: center;
+            border-radius: 2px;
+        }
+        
+        /* Particles */
+        .bubble {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: float 8s infinite ease-in-out;
+        }
+        
+        .debris {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #8d6e63;
+            border-radius: 50%;
+            animation: float 12s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-400px) translateX(20px); opacity: 0; }
+        }
+        
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .control-btn {
+            padding: 12px 25px;
+            background: rgba(33, 150, 243, 0.3);
+            color: #e1f5fe;
+            border: 1px solid #29b6f6;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .control-btn:hover {
+            background: rgba(33, 150, 243, 0.5);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(41, 182, 246, 0.3);
+        }
+        
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            color: #81d4fa;
+            font-size: 0.9rem;
+        }
+        
+        /* Lock message container - fixed solution */
+        .lock-container {
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        .key-concept {
+            transition: filter 0.5s ease, opacity 0.5s ease;
+        }
+        
+        .lock-message {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            pointer-events: none;
+        }
+        
+        .lock-message-content {
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-weight: bold;
+            text-align: center;
+            width: 80%;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
+            border: 2px solid #4fc3f7;
+            font-size: 1.2rem;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            .content-wrapper {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .visualization-area {
+                height: 500px;
+            }
+        }
+        
+        @media (max-width: 500px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .step-title {
+                font-size: 1.2rem;
+            }
+            
+            .control-btn {
+                padding: 10px 15px;
+                font-size: 1rem;
+            }
+            
+            .lock-message-content {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-seedling"></i> Gemmules: Survival Pods of Freshwater Sponges</h1>
+            <div class="subtitle">How sponges create protective structures to survive winter and drought?</div>
+        </header>
+        
+        <div class="content-wrapper">
+            <div class="story-column">
+                <div class="story-step active" data-step="1">
+                    <div class="step-header">
+                        <div class="step-indicator">1</div>
+                        <div class="step-title">Summer Abundance</div>
+                        <i class="fas fa-chevron-down step-icon"></i>
+                    </div>
+                    <div class="step-content">
+                        <p>In the warm summer months, freshwater sponges thrive in lakes and rivers. They filter nutrients from the water through their porous bodies.</p>
+                        <p>During this time, sponges grow rapidly, reproducing both sexually and asexually to expand their colonies.</p>
+                        <div class="key-concept">
+                            <h3><i class="fas fa-lightbulb"></i> Did you know?</h3>
+                            <p>A single sponge can filter up to 1,000 times its own volume in water each day, cleaning the ecosystem while feeding itself.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="story-step" data-step="2">
+                    <div class="step-header">
+                        <div class="step-indicator">2</div>
+                        <div class="step-title">Autumn Preparation</div>
+                        <i class="fas fa-chevron-down step-icon"></i>
+                    </div>
+                    <div class="step-content">
+                        <p>As temperatures drop in autumn, sponges sense the changing environment. They begin preparing for the harsh conditions ahead by gathering nutrients and energy.</p>
+                        <p>The sponge starts to form special clusters of cells called <strong>amoebocytes</strong> - undifferentiated cells that can develop into any cell type needed for survival.</p>
+                    </div>
+                </div>
+                
+                <div class="story-step" data-step="3">
+                    <div class="step-header">
+                        <div class="step-indicator">3</div>
+                        <div class="step-title">Gemmule Formation</div>
+                        <i class="fas fa-chevron-down step-icon"></i>
+                    </div>
+                    <div class="step-content">
+                        <p>As winter approaches, the sponge creates gemmules - specialized survival structures. The amoebocytes cluster together at the center of these spherical formations.</p>
+                        <p>The sponge produces a tough protein called <strong>spongin</strong> that forms a protective layer around the amoebocytes.</p>
+                        <div class="key-concept">
+                            <h3><i class="fas fa-star"></i> Spongin</h3>
+                            <p>Spongin is a collagen-based protein that forms a flexible but durable protective layer around the gemmule.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="story-step" data-step="4">
+                    <div class="step-header">
+                        <div class="step-indicator">4</div>
+                        <div class="step-title">Spicule Armor</div>
+                        <i class="fas fa-chevron-down step-icon"></i>
+                    </div>
+                    <div class="step-content">
+                        <p>To complete the gemmule's protection, the sponge secretes <strong>spicules</strong> - sharp, needle-like structures made of silica or calcium carbonate.</p>
+                        <p>These spicules form a protective shield around the spongin layer, creating a nearly impenetrable armor against predators and harsh conditions.</p>
+                        <div class="key-concept">
+                            <h3><i class="fas fa-shield-alt"></i> Spicule Functions</h3>
+                            <ul>
+                                <li>Protection from predators</li>
+                                <li>Structural support</li>
+                                <li>Prevention of desiccation (drying out)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="story-step" data-step="5">
+                    <div class="step-header">
+                        <div class="step-indicator">5</div>
+                        <div class="step-title">Winter Survival</div>
+                        <i class="fas fa-chevron-down step-icon"></i>
+                    </div>
+                    <div class="step-content">
+                        <p>During harsh winter conditions, the adult sponge dies off, but the gemmules survive. Protected by their spongin and spicule armor, they lie dormant on the lake or river bottom.</p>
+                        <p>Gemmules can withstand freezing temperatures, complete drying during droughts, and even low-oxygen conditions. Their metabolism slows to almost zero.</p>
+                    </div>
+                </div>
+                
+                <div class="story-step" data-step="6">
+                    <div class="step-header">
+                        <div class="step-indicator">6</div>
+                        <div class="step-title">Spring Regeneration</div>
+                        <i class="fas fa-chevron-down step-icon"></i>
+                    </div>
+                    <div class="step-content">
+                        <p>When warmer temperatures return in spring, the gemmules sense the change in environment. The protective layers break down, and the amoebocytes begin to multiply and differentiate.</p>
+                        <p>Within days, a new sponge emerges from each gemmule, ready to filter water and grow. The cycle of life continues as the sponge colony regenerates.</p>
+                        <div class="key-concept">
+                            <h3><i class="fas fa-sync-alt"></i> Nature's Resilience</h3>
+                            <p>This remarkable survival strategy allows sponges to colonize freshwater habitats that experience seasonal extremes.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="visualization-column">
+                <div class="visualization-area" id="visualizationArea">
+                    <div class="season-display" id="seasonDisplay">Summer: 25°C</div>
+                    <div class="lake-bottom"></div>
+                    <!-- Plants -->
+                    <div class="plant" style="left: 20%; height: 80px;"></div>
+                    <div class="plant" style="left: 35%; height: 120px;"></div>
+                    <div class="plant" style="left: 75%; height: 100px;"></div>
+                    <div class="plant" style="left: 90%; height: 60px;"></div>
+                    
+                    <!-- Adult sponge -->
+                    <div class="adult-sponge" id="adultSponge">
+                        <div class="osculum"></div>
+                    </div>
+                    
+                    <!-- Gemmules -->
+                    <div class="gemmule" id="gemmule1" style="bottom: 15%; left: 30%;">
+                        <div class="spongin"></div>
+                        <div class="amoebocytes">Amoebocytes</div>
+                        <div class="spicules" id="spicules1"></div>
+                    </div>
+                    
+                    <div class="gemmule" id="gemmule2" style="bottom: 10%; left: 60%;">
+                        <div class="spongin"></div>
+                        <div class="amoebocytes">Amoebocytes</div>
+                        <div class="spicules" id="spicules2"></div>
+                    </div>
+                </div>
+                
+                <div class="lock-container">
+                    <div class="key-concept locked" id="gemmuleDefinition">
+                        <h3><i class="fas fa-star"></i> What is a Gemmule?</h3>
+                        <p>A gemmule is a specialized asexual reproductive structure created by freshwater sponges to survive harsh conditions. It contains:</p>
+                        <ul>
+                            <li><strong>Amoebocytes:</strong> Undifferentiated cells that can grow into a new sponge</li>
+                            <li><strong>Spongin:</strong> Collagen-based structural protein that forms a protective layer</li>
+                            <li><strong>Spicules:</strong> Sharp skeletal elements that provide protection</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="lock-message" id="lockMessage">
+                        <div class="lock-message-content">
+                            <i class="fas fa-lock"></i> Complete all 6 steps to unlock this information!
+                        </div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="control-btn" id="prevBtn" disabled>
+                        <i class="fas fa-arrow-left"></i> Previous
+                    </button>
+                    <button class="control-btn" id="nextBtn">
+                        Next <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <button class="control-btn" id="restartBtn">
+                        <i class="fas fa-redo"></i> Restart
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Interactive Educational Content | Freshwater Sponge Survival Strategies</p>
+            <p>@ 2025 | Developed by: Kannan Kasi (STEM Training Architect)</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Current step tracking
+        let currentStep = 1;
+        const totalSteps = 6;
+        
+        // DOM Elements
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const seasonDisplay = document.getElementById('seasonDisplay');
+        const adultSponge = document.getElementById('adultSponge');
+        const gemmule1 = document.getElementById('gemmule1');
+        const gemmule2 = document.getElementById('gemmule2');
+        const spicules1 = document.getElementById('spicules1');
+        const spicules2 = document.getElementById('spicules2');
+        const storySteps = document.querySelectorAll('.story-step');
+        const stepHeaders = document.querySelectorAll('.step-header');
+        const visualizationArea = document.getElementById('visualizationArea');
+        const gemmuleDefinition = document.getElementById('gemmuleDefinition');
+        const lockMessage = document.getElementById('lockMessage');
+        
+        // Initialize the scene
+        initializeScene();
+        
+        // Create ostia for the sponge
+        function createOstia() {
+            for (let i = 0; i < 20; i++) {
+                const ostium = document.createElement('div');
+                ostium.className = 'ostium';
+                
+                // Position ostia randomly around the sponge body
+                const angle = Math.random() * Math.PI * 2;
+                const radius = Math.random() * 40 + 40;
+                const x = 65 + Math.cos(angle) * radius;
+                const y = 95 + Math.sin(angle) * radius;
+                
+                ostium.style.left = `${x}px`;
+                ostium.style.top = `${y}px`;
+                
+                adultSponge.appendChild(ostium);
+            }
+        }
+        
+        // Create spicules for gemmules
+        function createSpicules(container) {
+            for (let i = 0; i < 12; i++) {
+                const angle = (i / 12) * Math.PI * 2;
+                const spicule = document.createElement('div');
+                spicule.className = 'spicule';
+                
+                // Position spicules around the gemmule
+                spicule.style.left = '50%';
+                spicule.style.top = '50%';
+                spicule.style.transform = `translate(-50%, -50%) rotate(${angle}rad) translateY(-40px)`;
+                
+                container.appendChild(spicule);
+            }
+        }
+        
+        // Create bubbles and debris in the water
+        function createParticles() {
+            for (let i = 0; i < 20; i++) {
+                // Create bubbles
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                bubble.style.left = `${Math.random() * 100}%`;
+                bubble.style.bottom = '30%';
+                const size = Math.random() * 8 + 4;
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.animationDelay = `${Math.random() * 5}s`;
+                visualizationArea.appendChild(bubble);
+                
+                // Create debris
+                const debris = document.createElement('div');
+                debris.className = 'debris';
+                debris.style.left = `${Math.random() * 100}%`;
+                debris.style.bottom = '30%';
+                debris.style.animationDelay = `${Math.random() * 7}s`;
+                visualizationArea.appendChild(debris);
+            }
+        }
+        
+        // Initialize the scene
+        function initializeScene() {
+            createOstia();
+            createSpicules(spicules1);
+            createSpicules(spicules2);
+            createParticles();
+            updateScene();
+        }
+        
+        // Update the scene based on current step
+        function updateScene() {
+            // Update active story step
+            storySteps.forEach(step => {
+                if (parseInt(step.dataset.step) === currentStep) {
+                    step.classList.add('active');
+                } else {
+                    step.classList.remove('active');
+                }
+            });
+            
+            // Reset all elements
+            adultSponge.style.opacity = "1";
+            adultSponge.style.transform = "translateX(-50%) scale(1)";
+            gemmule1.style.display = "none";
+            gemmule2.style.display = "none";
+            gemmule1.style.opacity = "0";
+            gemmule2.style.opacity = "0";
+            visualizationArea.style.background = "linear-gradient(to bottom, #0d3b5b, #0a2845)";
+            
+            // Update based on current step
+            switch(currentStep) {
+                case 1: // Summer
+                    seasonDisplay.textContent = "Summer: 25°C";
+                    visualizationArea.style.background = "linear-gradient(to bottom, #0d3b5b, #0a2845, #1a5276)";
+                    break;
+                case 2: // Autumn
+                    seasonDisplay.textContent = "Autumn: 12°C";
+                    visualizationArea.style.background = "linear-gradient(to bottom, #0d3b5b, #0a2845, #154360)";
+                    break;
+                case 3: // Forming gemmules
+                    seasonDisplay.textContent = "Late Autumn: 5°C";
+                    gemmule1.style.display = "block";
+                    gemmule2.style.display = "block";
+                    setTimeout(() => {
+                        gemmule1.style.opacity = "1";
+                        gemmule2.style.opacity = "1";
+                    }, 300);
+                    break;
+                case 4: // Protective layers
+                    seasonDisplay.textContent = "Winter Approaching: 2°C";
+                    gemmule1.style.display = "block";
+                    gemmule2.style.display = "block";
+                    gemmule1.style.opacity = "1";
+                    gemmule2.style.opacity = "1";
+                    break;
+                case 5: // Winter
+                    seasonDisplay.textContent = "Winter: -3°C";
+                    visualizationArea.style.background = "linear-gradient(to bottom, #0a2845, #08203a, #0d3b5b)";
+                    adultSponge.style.opacity = "0.3";
+                    gemmule1.style.display = "block";
+                    gemmule2.style.display = "block";
+                    gemmule1.style.opacity = "1";
+                    gemmule2.style.opacity = "1";
+                    break;
+                case 6: // Spring
+                    seasonDisplay.textContent = "Spring: 10°C";
+                    visualizationArea.style.background = "linear-gradient(to bottom, #0d3b5b, #0a2845, #1a5276)";
+                    adultSponge.style.opacity = "0";
+                    gemmule1.style.display = "block";
+                    gemmule2.style.display = "block";
+                    gemmule1.style.opacity = "1";
+                    gemmule2.style.opacity = "1";
+                    
+                    // Animate gemmules becoming new sponges
+                    gemmule1.style.transform = "translateY(-100px) scale(1.5)";
+                    gemmule1.style.transition = "transform 2s ease";
+                    
+                    gemmule2.style.transform = "translateY(-80px) scale(1.4)";
+                    gemmule2.style.transition = "transform 2s ease";
+                    
+                    // Unlock the gemmule definition
+                    gemmuleDefinition.classList.remove('locked');
+                    lockMessage.style.display = 'none';
+                    break;
+            }
+            
+            // Keep gemmule definition locked until step 6
+            if (currentStep < 6) {
+                gemmuleDefinition.classList.add('locked');
+                lockMessage.style.display = 'flex';
+            } else {
+                gemmuleDefinition.classList.remove('locked');
+                lockMessage.style.display = 'none';
+            }
+            
+            // Update button states
+            prevBtn.disabled = currentStep === 1;
+            nextBtn.disabled = currentStep === totalSteps;
+            
+            // Scroll to active step
+            const activeStep = document.querySelector(`.story-step[data-step="${currentStep}"]`);
+            activeStep.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        // Navigation functions
+        function goToStep(step) {
+            currentStep = step;
+            updateScene();
+        }
+        
+        function goToNextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateScene();
+            }
+        }
+        
+        function goToPrevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateScene();
+            }
+        }
+        
+        function restartStory() {
+            currentStep = 1;
+            updateScene();
+        }
+        
+        // Event listeners for buttons
+        prevBtn.addEventListener('click', goToPrevStep);
+        nextBtn.addEventListener('click', goToNextStep);
+        restartBtn.addEventListener('click', restartStory);
+        
+        // Event listeners for step headers
+        stepHeaders.forEach(header => {
+            header.addEventListener('click', function() {
+                const step = this.closest('.story-step');
+                const stepNumber = parseInt(step.dataset.step);
+                goToStep(stepNumber);
+            });
+        });
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight') {
+                goToNextStep();
+            } else if (e.key === 'ArrowLeft') {
+                goToPrevStep();
+            }
+        });
+    </script>
+</body>
+</html>
